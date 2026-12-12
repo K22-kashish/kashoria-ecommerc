@@ -865,28 +865,43 @@ router.patch(
 // =========================================================
 // ADMIN: UPDATE PAYMENT STATUS
 // =========================================================
+
 router.patch(
-  "/:orderNumber/shipping",
+  "/:orderNumber/payment-status",
   requireAuth,
   requireAdmin,
   async (req, res) => {
     try {
       const { orderNumber } = req.params;
+      const { paymentStatus } = req.body;
 
-      const courier = String(req.body.courier || "").trim();
-      const trackingId = String(req.body.trackingId || "").trim();
+      const status = String(paymentStatus || "")
+        .trim()
+        .toUpperCase();
+
+      const allowedStatuses = [
+        "PENDING",
+        "PAID",
+        "FAILED",
+        "REFUNDED"
+      ];
+
+      if (!allowedStatuses.includes(status)) {
+        return res.status(400).json({
+          ok: false,
+          message: "Invalid payment status"
+        });
+      }
 
       const [result] = await pool.query(
-        `UPDATE orders
-         SET courier = ?,
-             tracking_id = ?,
-             updated_at = CURRENT_TIMESTAMP
-         WHERE order_number = ?`,
-        [
-          courier || null,
-          trackingId || null,
-          orderNumber
-        ]
+        `
+        UPDATE orders
+        SET
+          payment_status = ?,
+          updated_at = CURRENT_TIMESTAMP
+        WHERE order_number = ?
+        `,
+        [status, orderNumber]
       );
 
       if (!result.affectedRows) {
@@ -898,17 +913,19 @@ router.patch(
 
       return res.json({
         ok: true,
-        message: "Shipping details updated successfully",
-        courier: courier || null,
-        trackingId: trackingId || null
+        message: "Payment status updated successfully",
+        paymentStatus: status
       });
 
     } catch (error) {
-      console.error("SHIPPING DETAILS ERROR:", error);
+      console.error(
+        "PAYMENT STATUS ERROR:",
+        error
+      );
 
       return res.status(500).json({
         ok: false,
-        message: "Could not update shipping details"
+        message: "Could not update payment status"
       });
     }
   }

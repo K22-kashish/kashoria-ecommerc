@@ -1,20 +1,24 @@
-# KASHORIA Premium UI/UX Update
+# KASHORIA homepage upgrade
 
-This update adds a premium visual layer to the existing KASHORIA website.
+This upgrade is additive to the supplied static storefront and Express/MySQL API.
 
-## What changed
-- Added `netlify-site/css/premium-experience.css`.
-- Linked the new stylesheet as the final CSS layer on all 17 HTML pages.
-- Updated the visual direction with warm ivory, dusty rose, espresso and muted-gold accents.
-- Refined navigation, hero typography, product cards, filters, buttons, forms and responsive spacing.
-- Kept existing HTML content, product data, JavaScript interactions, cart, wishlist, checkout and backend source files intact.
+## Homepage improvements
 
-## How to use
-1. Extract this ZIP.
-2. Open the `KASHORIA` folder in VS Code.
-3. Run the existing project using its current setup.
-4. For a Netlify deployment, publish the `netlify-site` folder as before.
+- Editorial hero with a handmade product collage and responsive layout.
+- Shop-by-category and existing product grid, search, cart and wishlist remain in place.
+- Gift budget cards link to the existing shop with its maximum-price filter prefilled; visible item counts are calculated from the current catalog.
+- Handmade story, gift-building/custom-order/bulk-enquiry links and an Instagram image strip.
+- More complete footer with shopping, support and story links.
+- Fixed the Rose-Gajra homepage card so it uses the matching category and product slug.
 
-## Important
-- The update is an additive CSS layer; it does not replace existing business logic.
-- The original `.env` file, `.git` history and `node_modules` folders are intentionally not included in this shareable ZIP. Keep your environment variables securely backed up and configure them in your deployment environment.
+Styles and the small homepage enhancement script are isolated in `netlify-site/css/home-premium.css` and `netlify-site/js/home-premium.js`.
+
+## Database and feature scope
+
+This homepage/shop update adds no database objects. Existing gift-builder, custom-order, coupon, product-colour and order functionality remains part of the supplied project; this update does not implement the full loyalty, referrals, bundle pricing, recovery marketing or corporate enquiry administration described in the larger product brief.
+
+The archive contains a PostgreSQL/Supabase starter schema that does not match the deployed MySQL backend. See the root `README.md`; do not use that file for the production database. The archive also lacks a canonical MySQL schema/migration history, so no production database changes were made.
+
+## Deploy
+
+Follow `DEPLOYMENT_GUIDE.md`. Netlify uses the existing build command and publishes `netlify-site`; Render continues to run `backend/` against the configured MySQL database. Do not replace deployment settings with the unused Next.js/Supabase starter.

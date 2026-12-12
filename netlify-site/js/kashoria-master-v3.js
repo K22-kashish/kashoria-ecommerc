@@ -826,57 +826,57 @@ pincodeInput?.addEventListener('change', refreshCheckoutShipping);
 // ADMIN: UPDATE SHIPPING DETAILS
 // =========================================================
 
-// router.patch(
-//   "/:orderNumber/shipping",
-//   requireAuth,
-//   requireAdmin,
-//   async (req, res) => {
-//     try {
-//       const { orderNumber } = req.params;
+router.patch(
+  "/:orderNumber/shipping",
+  requireAuth,
+  requireAdmin,
+  async (req, res) => {
+    try {
+      const { orderNumber } = req.params;
 
-//       const courier = String(req.body.courier || "").trim();
-//       const trackingId = String(req.body.trackingId || "").trim();
+      const courier = String(req.body.courier || "").trim();
+      const trackingId = String(req.body.trackingId || "").trim();
 
-//       const [result] = await pool.query(
-//         `
-//         UPDATE orders
-//         SET
-//           courier = ?,
-//           tracking_id = ?,
-//           updated_at = CURRENT_TIMESTAMP
-//         WHERE order_number = ?
-//         `,
-//         [
-//           courier || null,
-//           trackingId || null,
-//           orderNumber
-//         ]
-//       );
+      const [result] = await pool.query(
+        `
+        UPDATE orders
+        SET
+          courier = ?,
+          tracking_id = ?,
+          updated_at = CURRENT_TIMESTAMP
+        WHERE order_number = ?
+        `,
+        [
+          courier || null,
+          trackingId || null,
+          orderNumber
+        ]
+      );
 
-//       if (!result.affectedRows) {
-//         return res.status(404).json({
-//           ok: false,
-//           message: "Order not found"
-//         });
-//       }
+      if (!result.affectedRows) {
+        return res.status(404).json({
+          ok: false,
+          message: "Order not found"
+        });
+      }
 
-//       return res.json({
-//         ok: true,
-//         message: "Shipping details updated successfully",
-//         courier: courier || null,
-//         trackingId: trackingId || null
-//       });
+      return res.json({
+        ok: true,
+        message: "Shipping details updated successfully",
+        courier: courier || null,
+        trackingId: trackingId || null
+      });
 
-//     } catch (error) {
-//       console.error(
-//         "SHIPPING DETAILS ERROR:",
-//         error
-//       );
+    } catch (error) {
+      console.error(
+        "SHIPPING DETAILS ERROR:",
+        error
+      );
 
-//       return res.status(500).json({
-//         ok: false,
-//         message: "Could not update shipping details"
-//       });
-//     }
-//   }
-// );
+      return res.status(500).json({
+        ok: false,
+        message: "Could not update shipping details"
+      });
+    }
+  }
+);
