@@ -69,6 +69,12 @@ const CFG = Object.assign({
       || null;
   }
 
+  const selectedImage = variants[p.id]?.[value] || p.image;
+
+if (img) {
+  img.src = selectedImage;
+  img.alt = p.name + ' - ' + value;
+}
   const palette = {
     phonecharms:['As shown in product image','Lavender','Dusty Pink','Sky Blue','Sage Green','Cream'],
     keychains:['As shown in product image','Blush Pink','Lavender','Baby Blue','Butter Yellow','Sage Green'],
@@ -301,7 +307,7 @@ function totals(items = cart(), city = '', pincode = '') {
       name:String(p?.name || name || ''),
       category:String(options.category || p?.category || ''),
       price:Number(p?.price ?? price) || 0,
-      image:String(p?.image || image || ''),
+     image:String(options.selectedImage || p?.image || image || ''),
       quantity:Math.max(1,Number(quantity)||1),
       color:String(options.color || 'As shown in product image'),
       note:String(options.note || ''),
@@ -375,13 +381,54 @@ function totals(items = cart(), city = '', pincode = '') {
       const value=select?.value||colors[0]||'As shown in product image';
       const custom=value==='Custom colour'||value.startsWith('Custom:');if(customBox)customBox.hidden=!custom;
       sw?.querySelectorAll('.k-color-swatch').forEach(b=>b.classList.toggle('active',b.dataset.color===value));
-      const variants={'5-heart-phone-charm':{'Dusty Pink':'images/5 heart pink phone charm.jpeg','Baby Pink':'images/5 heart pink phone charm.jpeg','Rose Pink':'images/5 heart pink phone charm.jpeg','Deep Purple':'images/5 heart purple phone charm.jpeg','Lavender':'images/5 heart purple phone charm.jpeg','Lilac':'images/5 heart purple phone charm.jpeg','Purple & Cream':'images/5 heart purple phone charm.jpeg'},'pink-heart-phone-charm':{'Dusty Pink':'images/5 heart pink phone charm.jpeg','Baby Pink':'images/5 heart pink phone charm.jpeg','Rose Pink':'images/5 heart pink phone charm.jpeg','Lavender Pink':'images/5 heart purple phone charm.jpeg'}};
-      if(variants[p.id]?.[value] && img)img.src=variants[p.id][value];
-      if(preview)preview.textContent=custom?('Selected colour: '+value.replace(/^Custom:\s*/,'')):'';
+      const variants = {
+  '5-heart-phone-charm': {
+    'Dusty Pink': 'images/5 heart pink phone charm.jpeg',
+    'Baby Pink': 'images/5 heart pink phone charm.jpeg',
+    'Rose Pink': 'images/5 heart pink phone charm.jpeg',
+    'Deep Purple': 'images/5 heart purple phone charm.jpeg',
+    'Lavender': 'images/5 heart purple phone charm.jpeg',
+    'Lilac': 'images/5 heart purple phone charm.jpeg'
+  },
+
+  'pink-heart-phone-charm': {
+    'Dusty Pink': 'images/5 heart pink phone charm.jpeg',
+    'Baby Pink': 'images/5 heart pink phone charm.jpeg',
+    'Rose Pink': 'images/5 heart pink phone charm.jpeg',
+    'Lavender Pink': 'images/5 heart purple phone charm.jpeg'
+  },
+
+  '5-heart-purple-phone-charm': {
+    'Deep Purple': 'images/5 heart purple phone charm.jpeg',
+    'Lavender': 'images/5 heart purple phone charm.jpeg',
+    'Lilac': 'images/5 heart purple phone charm.jpeg',
+    'Dusty Pink': 'images/5 heart pink phone charm.jpeg'
+  },
+
+  'butterfly-bag-charm': {
+    'Sky Blue': 'images/blue butterfly bag charm.jpg',
+    'Lavender': 'images/butterfly bag charm.jpg'
+  }
+};
     }
     select?.addEventListener('change',apply);customInput?.addEventListener('input',()=>{const v=customInput.value.trim();if(v&&select){let o=[...select.options].find(x=>x.dataset.custom==='1');if(!o){o=document.createElement('option');o.dataset.custom='1';select.appendChild(o);}o.value='Custom: '+v;o.textContent=o.value;select.value=o.value;}apply();});apply();
     let qty=1;if($('quantity'))$('quantity').textContent='1';$('increase')?.addEventListener('click',()=>{qty++;$('quantity').textContent=qty;});$('decrease')?.addEventListener('click',()=>{qty=Math.max(1,qty-1);$('quantity').textContent=qty;});
-    const options=()=>({productId:p.id,category:p.category,color:select?.value||'As shown in product image',note:$('custom-note')?.value.trim()||'',giftWrap:!!$('gift-wrap-product')?.checked,giftMessage:$('gift-message-product')?.value.trim()||'',referenceImage:$('reference-image')?.dataset.dataUrl||''});
+   const options = () => {
+  const color = select?.value || 'As shown in product image';
+
+  return {
+    productId: p.id,
+    category: p.category,
+    color: color,
+
+    selectedImage: variants[p.id]?.[color] || p.image,
+
+    note: $('custom-note')?.value.trim() || '',
+    giftWrap: !!$('gift-wrap-product')?.checked,
+    giftMessage: $('gift-message-product')?.value.trim() || '',
+    referenceImage: $('reference-image')?.dataset.dataUrl || ''
+  };
+};
     $('cart-button')?.addEventListener('click',()=>addToCart(p.name,p.price,p.image,qty,options()),{once:true});
     $('buy-button')?.addEventListener('click',()=>{if(addToCart(p.name,p.price,p.image,qty,options()))location.href='checkout.html';},{once:true});
     $('wishlist-button')?.addEventListener('click',()=>toggleWishlist(p.name,p.price,p.image,$('wishlist-button')),{once:true});
