@@ -27,15 +27,12 @@ app.get('/api/products', route(async (req, res) => {
     SELECT p.id, p.name, p.description AS description, p.price,
       p.original_price AS old, p.stock,
       COALESCE(p.prep_days, '3–5 days') AS prep,
-      COALESCE(c.name, 'Handmade treasures') AS category,
+      COALESCE((SELECT c.name FROM product_categories rel JOIN categories c ON c.id=rel.category_id WHERE rel.product_id=p.id ORDER BY c.display_order LIMIT 1), 'Handmade treasures') AS category,
       (SELECT pi.url FROM product_images pi WHERE pi.product_id=p.id ORDER BY pi.sort_order,pi.id LIMIT 1) AS image,
       (SELECT GROUP_CONCAT(pc.name ORDER BY pc.id SEPARATOR '||') FROM product_colours pc WHERE pc.product_id=p.id) AS colour_list,
       CASE WHEN p.bestseller=1 THEN 'BESTSELLER' WHEN p.new_arrival=1 THEN 'NEW ARRIVAL' ELSE 'HANDMADE' END AS tag
     FROM products p
-    LEFT JOIN product_categories rel ON rel.product_id=p.id
-    LEFT JOIN categories c ON c.id=rel.category_id
     WHERE p.active=1
-    GROUP BY p.id
     ORDER BY p.featured DESC,p.created_at DESC`);
   res.json(rows.map((row) => ({ ...row, colors: row.colour_list?.split('||').filter(Boolean) || ['Ivory'], image: row.image || 'photo-1490750967868-88aa4486c946' })));
 }));
@@ -132,7 +129,12 @@ async function initializeStagingDatabase(pool) {
 
 const port = process.env.PORT || 4000;
 if (process.env.DATABASE_URL) {
-  db = mysql.createPool(process.env.DATABASE_URL, { waitForConnections: true, connectionLimit: 10, ssl: { rejectUnauthorized: true } });
+  if (!process.env.DATABASE_SSL_CA) {
+    console.error('DATABASE_SSL_CA is required so the Aiven staging database certificate can be verified.');
+    process.exit(1);
+  }
+  const ssl = { ca: process.env.DATABASE_SSL_CA, rejectUnauthorized: true };
+  db = mysql.createPool(process.env.DATABASE_URL, { waitForConnections: true, connectionLimit: 10, ssl });
   try {
     await db.query('SELECT 1');
     await initializeStagingDatabase(db);
